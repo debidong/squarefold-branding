@@ -1,4 +1,4 @@
-# Layout Shell, Section Dividers & Charts
+# Layout Shell, Theme Toggle, Section Dividers & Charts
 
 ## Page Shell (`.site` + `.sidebar` + `.page`)
 
@@ -14,12 +14,32 @@
       <button type="button" class="nav-item">quarterly</button>
       <button type="button" class="nav-item">about</button>
     </nav>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme" title="Dark">
+      <svg class="theme-icon" data-icon="dark" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M12.8 9.6A5.4 5.4 0 0 1 6.4 3.2a5.4 5.4 0 1 0 6.4 6.4Z" fill="currentColor"/>
+      </svg>
+      <svg class="theme-icon" data-icon="light" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="3.1" fill="currentColor"/>
+        <path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <svg class="theme-icon" data-icon="auto" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 2.4 A5.6 5.6 0 0 0 8 13.6 Z" fill="currentColor"/>
+      </svg>
+    </button>
   </header>
   <main class="page">
     <!-- Main content -->
   </main>
 </div>
 ```
+
+### Sidebar Theme Toggle (`.theme-toggle`)
+
+- Place `.theme-toggle` inside `.sidebar`, below `.nav` (or below `.side-contact` / `.side-projects` on the main personal site).
+- Single compact `16×16px` eclipse-circle button cycling `dark` (solid crescent moon) → `light` (solid sun with 8 short rays) → `auto` (half-filled circle `◐`, follows OS preference).
+- Sits flush-left with `.brand` and `.nav` in `--muted`, highlights to `--accent` on hover, zero click focus-box chrome (`:focus-visible` only for keyboard navigation).
+- `brand.css` selects the matching `<svg data-icon="dark|light|auto">` purely via CSS based on `:root[data-theme]`, and resolves `data-theme="auto"` natively via `@media (prefers-color-scheme: light)`. Persist `'dark' | 'light' | 'auto'` in `localStorage.getItem('squarefold-theme')`.
 
 ### Container Width Policy
 
@@ -46,15 +66,18 @@ Separate distinct categories or sections using a left-aligned heading followed b
 </div>
 ```
 
-## ECharts Dark-Yellow Theme Specification
+## ECharts Dual-Theme Specification
 
-When rendering time-series or financial charts (ECharts / SVG):
+When rendering time-series or financial charts (ECharts / SVG), keep `backgroundColor: 'transparent'` and `animation: false`, and resolve series, axes, and tooltips for the active theme:
 
-- **Canvas**: `backgroundColor: 'transparent'`, `animation: false`
-- **Primary series line**: `#ECD32D`, `width: 1.75`, symbols (`circle`, `symbolSize: 5`) for sparse quarterly series, `showSymbol: false` for dense daily series
-- **Subtle area fill**: vertical linear gradient from `rgba(236, 211, 45, 0.10)` at top to `rgba(236, 211, 45, 0)` at bottom
-- **Reference / threshold redline (`markLine`)**: dashed line (`rgba(250, 250, 250, 0.34)` or muted grey `#737373`) with `Fira Code` `11px` label—never introduce bright red/green stock-app colors unless unavoidable
-- **Axes & Grid**:
-  - X-axis baseline: `#2E2E2E` (`--line`), tick labels `#737373` in `Fira Code` `11px`, `axisTick: { show: false }`
-  - Y-axis split lines: `1px solid #171717` (`--line-soft`)
-- **Tooltip**: `#0E0E0E` background, `1px solid #2E2E2E` border, `#FAFAFA` text in `Fira Code` `12px`
+| Element | Dark Mode | Light Mode (`data-theme="light"`) |
+|---|---|---|
+| **Primary series line** | `#ECD32D`, `width: 1.75` | `#1A7444`, `width: 1.75` |
+| **Sparse point symbol** | `circle`, `symbolSize: 5` (`showSymbol: false` for dense daily series) | `circle`, `symbolSize: 5` (`showSymbol: false` for dense daily series) |
+| **Subtle area fill** | Linear gradient `rgba(236, 211, 45, 0.10)` -> `0` | Linear gradient `rgba(26, 116, 68, 0.11)` -> `0` |
+| **Reference `markLine`** | Dashed `rgba(250, 250, 250, 0.34)` or `#737373`, `Fira Code` `11px` | Dashed `#817D69` (`--faint`), `Fira Code` `11px` |
+| **X-axis baseline & ticks** | Line `#2E2E2E`, labels `#737373` `Fira Code` `11px`, `axisTick: { show: false }` | Line `#D9D6C6` (`--line`), labels `#817D69` `Fira Code` `11px`, `axisTick: { show: false }` |
+| **Y-axis split lines** | `1px solid #171717` (`--line-soft`) | `1px solid #EBE7D6` (`--line-soft`) |
+| **Tooltip** | `#0E0E0E` bg, `1px solid #2E2E2E` border, `#FAFAFA` text (`Fira Code` `12px`) | `#F4F1DE` (`--paper-2`) bg, `1px solid #D9D6C6` (`--line`) border, `#36342B` (`--ink`) text (`Fira Code` `12px`) |
+
+Never introduce bright red/green stock-app multi-colors unless domain semantics make it unavoidable.

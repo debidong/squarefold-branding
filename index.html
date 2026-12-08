@@ -8,14 +8,50 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Fira+Code:wght@400;500&family=Instrument+Serif&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>
+  (() => {
+    const param = new URLSearchParams(location.search).get('theme');
+    const saved = localStorage.getItem('squarefold-theme');
+    const theme = ['dark', 'light', 'auto'].includes(param)
+      ? param
+      : (['dark', 'light', 'auto'].includes(saved) ? saved : 'dark');
+    if (theme === 'light' || theme === 'auto') {
+      document.documentElement.setAttribute('data-theme', theme);
+    }
+  })();
+</script>
 <link rel="stylesheet" href="./assets/brand.css">
 <style>
   :root {
     --site-width: min(1080px, calc(100% - 4rem));
+    --chart-wash: #ECD32D;
+    --chart-wash-opacity: 0.12;
+  }
+  :root[data-theme="light"] {
+    --chart-wash: #1A7444;
+    --chart-wash-opacity: 0.11;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] {
+      --chart-wash: #1A7444;
+      --chart-wash-opacity: 0.11;
+    }
   }
   .spec-stack {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 3.4rem;
+  }
+  .spec-stack > section {
+    min-width: 0;
+  }
+  .section-desc code,
+  .spec-caption code {
+    white-space: nowrap;
+  }
+  .table-wrap {
+    margin-top: 1.8rem;
+    overflow-x: auto;
   }
   .mark-showcase {
     margin-top: 1.5rem;
@@ -42,21 +78,33 @@
     line-height: 1.6;
     text-wrap: pretty;
   }
+  .fav-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.25rem 0 0.1rem;
+  }
   .fav-row {
     display: flex;
     align-items: center;
-    gap: 1.2rem;
-    padding: 0.4rem 0 0.2rem;
+    gap: 0.85rem;
+  }
+  .fav-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--faint);
+    width: 3.1rem;
   }
   .fav-frame {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     border: 1px solid var(--line);
-    background: var(--paper-2);
   }
-  .fav-frame.lg { width: 56px; height: 56px; }
-  .fav-frame.md { width: 32px; height: 32px; }
+  .fav-frame.dark-bg { background: #0E0E0E; border-color: #2E2E2E; }
+  .fav-frame.light-bg { background: #F4F1DE; border-color: #D9D6C6; }
+  .fav-frame.lg { width: 44px; height: 44px; }
+  .fav-frame.md { width: 28px; height: 28px; }
   .fav-frame.sm { width: 20px; height: 20px; }
 
   .swatches {
@@ -70,7 +118,7 @@
     padding: 0.85rem;
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.85rem;
   }
   .swatch-chip {
     height: 44px;
@@ -86,6 +134,42 @@
     display: block;
     color: var(--ink);
     font-weight: 500;
+  }
+
+  .token-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+  .token-table th,
+  .token-table td {
+    padding: 0.58rem 0.65rem;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .token-table th {
+    color: var(--faint);
+    font-weight: 400;
+    border-bottom-color: var(--line);
+  }
+  .token-table td {
+    color: var(--muted);
+  }
+  .token-table td:first-child {
+    color: var(--ink);
+  }
+  .token-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .token-dot {
+    width: 11px;
+    height: 11px;
+    border: 1px solid var(--line);
+    flex: none;
   }
 
   .type-rows {
@@ -122,14 +206,77 @@
   }
   .t-body {
     font-size: 1rem;
-    line-height: 1.7;
+    line-height: 1.72;
     color: var(--ink);
     max-width: 40rem;
+    text-wrap: pretty;
+  }
+  .t-body a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1.25px;
+    text-underline-offset: 3px;
+  }
+  .t-quote {
+    margin-top: 0.9rem;
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--accent);
+    color: var(--muted);
+    font-size: 0.94rem;
+    line-height: 1.65;
+    max-width: 38rem;
   }
   .t-mono {
     font-family: var(--font-mono);
     font-size: 1.35rem;
     font-variant-numeric: tabular-nums;
+  }
+
+  .chart-demo {
+    margin-top: 1.4rem;
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2.2rem;
+    align-items: start;
+  }
+  .kpi-title {
+    font-size: 0.94rem;
+    color: var(--ink);
+  }
+  .kpi-num {
+    margin-top: 0.2rem;
+    font-family: var(--font-mono);
+    font-size: 1.8rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .kpi-unit {
+    margin-left: 0.3rem;
+    font-family: var(--font-sans);
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .svg-plot {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-top: 0.7rem;
+  }
+  .tooltip-demo {
+    padding: 0.8rem 0.95rem;
+    border: 1px solid var(--line);
+    background: var(--paper-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink);
+  }
+  .tooltip-demo span {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 0.25rem;
   }
 
   .code-block {
@@ -145,7 +292,8 @@
   }
 
   @media (max-width: 860px) {
-    .mark-showcase { grid-template-columns: 1fr; }
+    .mark-showcase,
+    .chart-demo { grid-template-columns: 1fr; }
     .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .type-row { grid-template-columns: 1fr; gap: 0.4rem; }
   }
@@ -162,8 +310,22 @@
       <a class="nav-item active" href="#mark">mark</a>
       <a class="nav-item" href="#tokens">tokens</a>
       <a class="nav-item" href="#type">type</a>
+      <a class="nav-item" href="#charts">charts</a>
       <a class="nav-item" href="#skill">skill</a>
     </nav>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换配色模式" title="深色模式">
+      <svg class="theme-icon" data-icon="dark" viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M12.8 9.6A5.4 5.4 0 0 1 6.4 3.2a5.4 5.4 0 1 0 6.4 6.4Z" fill="currentColor"/>
+      </svg>
+      <svg class="theme-icon" data-icon="light" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="3.1" fill="currentColor"/>
+        <path d="M8 1.2v1.6M8 13.2v1.6M1.2 8h1.6M13.2 8h1.6M3.2 3.2l1.1 1.1M11.7 11.7l1.1 1.1M12.8 3.2l-1.1 1.1M4.3 11.7l-1.1 1.1" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <svg class="theme-icon" data-icon="auto" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M8 2.4 A5.6 5.6 0 0 0 8 13.6 Z" fill="currentColor"/>
+      </svg>
+    </button>
   </header>
 
   <main class="page spec-stack">
@@ -172,7 +334,7 @@
         <h1 class="section-title">标志与光学字距</h1>
         <span class="section-rule" aria-hidden="true"></span>
       </div>
-      <p class="section-desc">双行 Instrument Serif 刊头搭配右倾 16° 的黄色斜切刀片（em 等比缩放）。结尾遇到 r、f、y 等右上悬空字母时启用 data-kern="overhang" 收紧 0.045em。</p>
+      <p class="section-desc">双行 Instrument Serif 刊头搭配右倾 16° 的斜切刀片（em 等比缩放）。结尾遇到 r、f、y 等右上悬空字母时启用 data-kern="overhang" 收紧 0.045em。</p>
 
       <div class="mark-showcase">
         <div class="spec-box">
@@ -194,47 +356,119 @@
         </div>
 
         <div class="spec-box">
-          <span class="spec-label">FAVICON · 32×32 SVG</span>
-          <div class="fav-row">
-            <span class="fav-frame lg"><img src="./assets/favicon.svg" width="36" height="36" alt="Favicon 36px"></span>
-            <span class="fav-frame md"><img src="./assets/favicon.svg" width="20" height="20" alt="Favicon 20px"></span>
-            <span class="fav-frame sm"><img src="./assets/favicon.svg" width="14" height="14" alt="Favicon 14px"></span>
+          <span class="spec-label">FAVICON · 自适应深浅 32×32 SVG</span>
+          <div class="fav-groups">
+            <div class="fav-row">
+              <span class="fav-tag">dark</span>
+              <span class="fav-frame dark-bg lg"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><polygon points="10.75,3 28.75,3 21.25,29 3.25,29" fill="#ECD32D"/></svg></span>
+              <span class="fav-frame dark-bg md"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><polygon points="10.75,3 28.75,3 21.25,29 3.25,29" fill="#ECD32D"/></svg></span>
+              <span class="fav-frame dark-bg sm"><svg viewBox="0 0 32 32" width="12" height="12" aria-hidden="true"><polygon points="10.75,3 28.75,3 21.25,29 3.25,29" fill="#ECD32D"/></svg></span>
+            </div>
+            <div class="fav-row">
+              <span class="fav-tag">light</span>
+              <span class="fav-frame light-bg lg"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><polygon points="10.75,3 28.75,3 21.25,29 3.25,29" fill="#1A7444"/></svg></span>
+              <span class="fav-frame light-bg md"><svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true"><polygon points="10.75,3 28.75,3 21.25,29 3.25,29" fill="#1A7444"/></svg></span>
+              <span class="fav-frame light-bg sm"><svg viewBox="0 0 32 32" width="12" height="12" aria-hidden="true"><polygon points="10.75,3 28.75,3 21.25,29 3.25,29" fill="#1A7444"/></svg></span>
+            </div>
           </div>
-          <p class="spec-caption">几何重心精确落在 <code>(16, 16)</code>，全站与子站统一使用同一枚斜切刀片图标。</p>
+          <p class="spec-caption">同一枚 <code>favicon.svg</code> 随浏览器浅色/深色标签栏自动切换深緑与信号黄。</p>
         </div>
       </div>
     </section>
 
     <section id="tokens">
       <div class="section-bar">
-        <h2 class="section-title">色彩规范</h2>
+        <h2 class="section-title">双主题色彩规范</h2>
         <span class="section-rule" aria-hidden="true"></span>
       </div>
-      <p class="section-desc">纯黑画布配单一信号黄，靠留白与 1px 细灰线分区，不使用卡片阴影、渐变底色或第二种强调色。</p>
+      <p class="section-desc">深色采用纯黑画布配信号黄；浅色取材自和田三造《配色辞典》，以兑淡的淡柠檬轻纸白配深緑与哑光松烟墨。点击左侧栏底部的日蚀单圆图标，可在深色 / 浅色 / 跟随系统之间循环切换。</p>
 
       <div class="swatches">
         <div class="swatch">
           <div class="swatch-chip" style="background:var(--paper)"></div>
-          <div class="swatch-meta"><strong>--paper</strong>oklch(0 0 0) · #000000</div>
+          <div class="swatch-meta"><strong>--paper</strong><span data-tok="paper">oklch(0 0 0) · #000000</span></div>
         </div>
         <div class="swatch">
           <div class="swatch-chip" style="background:var(--accent)"></div>
-          <div class="swatch-meta"><strong>--accent</strong>oklch(0.87 0.19 99) · #ECD32D</div>
+          <div class="swatch-meta"><strong>--accent</strong><span data-tok="accent">oklch(0.87 0.19 99) · #ECD32D</span></div>
         </div>
         <div class="swatch">
           <div class="swatch-chip" style="background:var(--ink)"></div>
-          <div class="swatch-meta"><strong>--ink</strong>oklch(0.98 0 0) · #FAFAFA</div>
+          <div class="swatch-meta"><strong>--ink</strong><span data-tok="ink">oklch(0.98 0 0) · #FAFAFA</span></div>
         </div>
         <div class="swatch">
-          <div class="swatch-chip" style="background:var(--muted)"></div>
-          <div class="swatch-meta"><strong>--muted</strong>oklch(0.70 0 0) · #9E9E9E</div>
+          <div class="swatch-chip" style="background:var(--selection-bg)"></div>
+          <div class="swatch-meta"><strong>--selection-bg</strong><span data-tok="selectionBg">oklch(0.87 0.19 99) · #ECD32D</span></div>
         </div>
+      </div>
+
+      <div class="table-wrap">
+      <table class="token-table" aria-label="深浅配色对照表">
+        <thead>
+          <tr>
+            <th>Token</th>
+            <th>Dark (默认)</th>
+            <th>Light (data-theme="light")</th>
+            <th>用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>--paper</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#000000"></i>#000000</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#FFFBE8"></i>#FFFBE8</span></td>
+            <td>页面底色（纯黑 / 淡柠檬轻纸白）</td>
+          </tr>
+          <tr>
+            <td>--paper-2</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#0E0E0E"></i>#0E0E0E</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#F4F1DE"></i>#F4F1DE</span></td>
+            <td>代码块、头像底衬、图表提示框</td>
+          </tr>
+          <tr>
+            <td>--ink</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#FAFAFA"></i>#FAFAFA</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#36342B"></i>#36342B</span></td>
+            <td>主标题、正文、常规导航（近白 / 哑光松烟墨）</td>
+          </tr>
+          <tr>
+            <td>--muted</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#9E9E9E"></i>#9E9E9E</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#63604F"></i>#63604F</span></td>
+            <td>副标题、说明段落、引用正文</td>
+          </tr>
+          <tr>
+            <td>--faint</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#5E5E5E"></i>#5E5E5E</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#817D69"></i>#817D69</span></td>
+            <td>日期、坐标刻度、次要标注</td>
+          </tr>
+          <tr>
+            <td>--line</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#2E2E2E"></i>#2E2E2E</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#D9D6C6"></i>#D9D6C6</span></td>
+            <td>1px 分区细线、代码块与配图边框</td>
+          </tr>
+          <tr>
+            <td>--accent</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#ECD32D"></i>#ECD32D</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#1A7444"></i>#1A7444</span></td>
+            <td>斜切刀片、激活导航、链接、折线主色</td>
+          </tr>
+          <tr>
+            <td>--selection-bg</td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#ECD32D"></i>#ECD32D</span></td>
+            <td><span class="token-cell"><i class="token-dot" style="background:#D7EBDE"></i>#D7EBDE</span></td>
+            <td>拖选文字高亮（浅色配柔绿底 + 松烟墨字）</td>
+          </tr>
+        </tbody>
+      </table>
       </div>
     </section>
 
     <section id="type">
       <div class="section-bar">
-        <h2 class="section-title">字体阶梯</h2>
+        <h2 class="section-title">字体阶梯与阅读质感</h2>
         <span class="section-rule" aria-hidden="true"></span>
       </div>
       <div class="type-rows">
@@ -248,38 +482,148 @@
         </div>
         <div class="type-row">
           <div class="type-spec">Archivo + Noto Sans SC<br>17px · 1.65–1.76</div>
-          <div class="t-body">云服务不是一手交钱一手交货，大企业通常会一次签下三五年的合同，再按月慢慢用、慢慢付钱。</div>
+          <div>
+            <p class="t-body">云服务不是一手交钱一手交货，大企业通常会一次签下三五年的合同，再按月慢慢用、慢慢付钱。正文里的 <a href="#tokens">行内链接</a> 与周围墨字一眼可分，拖选这段文字即可测试高亮底色。</p>
+            <blockquote class="t-quote">用留白与 1px 细线区分信息层次，不堆卡片边框，不加投影。</blockquote>
+          </div>
         </div>
         <div class="type-row">
           <div class="type-spec">Fira Code<br>tabular-nums</div>
-          <div class="t-mono">6,770 <span style="font-size:0.92rem;color:var(--muted);font-family:var(--font-sans)">亿美元</span> &nbsp;·&nbsp; 2026-11-11</div>
+          <div class="t-mono">6,770 <span style="font-size:0.92rem;color:var(--muted);font-family:var(--font-sans)">亿美元</span> &nbsp;·&nbsp; 2026-12-08</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="charts">
+      <div class="section-bar">
+        <h2 class="section-title">图表与提示框规范</h2>
+        <span class="section-rule" aria-hidden="true"></span>
+      </div>
+      <p class="section-desc">折线主色与底部淡晕跟随当前主题自动切换；警戒参考线与坐标刻度取自 <code>--faint</code>，提示框复用 <code>--paper-2</code> 与 <code>--line</code>。</p>
+
+      <div class="chart-demo">
+        <div>
+          <div class="kpi-title">云厂商手里的合同余额</div>
+          <div class="kpi-num">6,770<span class="kpi-unit">亿美元</span></div>
+          <svg class="svg-plot" viewBox="0 0 460 164" role="img" aria-label="双主题折线图示例">
+            <defs>
+              <linearGradient id="specAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" style="stop-color:var(--chart-wash);stop-opacity:var(--chart-wash-opacity)"/>
+                <stop offset="100%" style="stop-color:var(--chart-wash);stop-opacity:0"/>
+              </linearGradient>
+            </defs>
+            <line x1="34" y1="20" x2="448" y2="20" stroke="var(--line-soft)" stroke-width="1"/>
+            <line x1="34" y1="58" x2="448" y2="58" stroke="var(--line-soft)" stroke-width="1"/>
+            <line x1="34" y1="96" x2="448" y2="96" stroke="var(--line-soft)" stroke-width="1"/>
+            <line x1="34" y1="70" x2="448" y2="70" stroke="var(--faint)" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="446" y="65" text-anchor="end" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">5,000 警戒线</text>
+            <line x1="34" y1="136" x2="448" y2="136" stroke="var(--line)" stroke-width="1"/>
+            <path d="M 44 116 L 100 108 L 156 100 L 212 90 L 268 78 L 324 64 L 380 44 L 438 24 L 438 136 L 44 136 Z" fill="url(#specAreaGrad)"/>
+            <path d="M 44 116 L 100 108 L 156 100 L 212 90 L 268 78 L 324 64 L 380 44 L 438 24" fill="none" stroke="var(--accent)" stroke-width="1.85" stroke-linejoin="round"/>
+            <circle cx="44" cy="116" r="2.6" fill="var(--accent)"/>
+            <circle cx="156" cy="100" r="2.6" fill="var(--accent)"/>
+            <circle cx="268" cy="78" r="2.6" fill="var(--accent)"/>
+            <circle cx="380" cy="44" r="2.6" fill="var(--accent)"/>
+            <circle cx="438" cy="24" r="3.8" fill="var(--accent)" stroke="var(--paper)" stroke-width="1.5"/>
+            <text x="28" y="24" text-anchor="end" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">7k</text>
+            <text x="28" y="62" text-anchor="end" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">5k</text>
+            <text x="28" y="100" text-anchor="end" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">3k</text>
+            <text x="44" y="152" text-anchor="middle" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">24Q4</text>
+            <text x="156" y="152" text-anchor="middle" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">25Q2</text>
+            <text x="268" y="152" text-anchor="middle" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">25Q4</text>
+            <text x="380" y="152" text-anchor="middle" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">26Q2</text>
+            <text x="438" y="152" text-anchor="middle" fill="var(--faint)" font-family="Fira Code, monospace" font-size="10">26Q3</text>
+          </svg>
+        </div>
+
+        <div class="spec-box">
+          <span class="spec-label">TOOLTIP · 提示框样式</span>
+          <div class="tooltip-demo">
+            <span>2026-Q3</span>
+            合同余额 · 6,770 亿美元
+          </div>
+          <p class="spec-caption">提示框底色取 <code>--paper-2</code>，边框取 <code>--line</code>，字色取 <code>--ink</code>，深浅两套自动适配。</p>
         </div>
       </div>
     </section>
 
     <section id="skill">
       <div class="section-bar">
-        <h2 class="section-title">Agent Skill 接入</h2>
+        <h2 class="section-title">Agent Skill 接入与主题切换</h2>
         <span class="section-rule" aria-hidden="true"></span>
       </div>
-      <p class="section-desc">遵循开放的 Agent Skills 标准（SKILL.md + references/ + assets/），Claude Code、Codex、Cursor、Antigravity 均可直接加载。</p>
-      <pre class="code-block"><code># 安装到全局 Agent Skills 目录
-npx skills add debidong/squarefold-branding
+      <p class="section-desc">遵循开放的 Agent Skills 标准（SKILL.md + references/ + assets/）。引入 <code>brand.css</code> 后默认深色，给 <code>&lt;html&gt;</code> 设置 <code>data-theme="light"</code> 或 <code>data-theme="auto"</code> 即可切入浅色或跟随系统。</p>
+      <pre class="code-block"><code># 同步标准 brand.css 与自适应 favicon.svg 到子项目
+~/.agents/skills/squarefold-branding/scripts/sync-assets.sh ./my-project
 
-# 或将本地克隆软链到 ~/.agents/skills/
-ln -s /path/to/squarefold-branding ~/.agents/skills/squarefold-branding
-
-# 将标准 brand.css 与 favicon.svg 同步到任意子项目（自动识别 Hugo 或静态页）
-~/.agents/skills/squarefold-branding/scripts/sync-assets.sh ./my-project</code></pre>
+# 侧栏 16×16 日蚀单圆切换按钮（点击循环 dark → light → auto）
+&lt;button type="button" class="theme-toggle" id="themeToggle" aria-label="Color theme"&gt;
+  &lt;svg class="theme-icon" data-icon="dark" viewBox="0 0 16 16"&gt;...&lt;/svg&gt;
+  &lt;svg class="theme-icon" data-icon="light" viewBox="0 0 16 16"&gt;...&lt;/svg&gt;
+  &lt;svg class="theme-icon" data-icon="auto" viewBox="0 0 16 16"&gt;...&lt;/svg&gt;
+&lt;/button&gt;</code></pre>
     </section>
   </main>
 </div>
 <script>
+  const root = document.documentElement;
+  const toggleBtn = document.getElementById('themeToggle');
   const navLinks = [...document.querySelectorAll('.nav-item')];
+  const systemLight = window.matchMedia('(prefers-color-scheme: light)');
+  const ORDER = ['dark', 'light', 'auto'];
+  const TITLES = { dark: '深色模式（点击切换浅色）', light: '浅色模式（点击跟随系统）', auto: '跟随系统（点击切换深色）' };
+
+  const swatchLabels = {
+    dark: {
+      paper: 'oklch(0 0 0) · #000000',
+      accent: 'oklch(0.87 0.19 99) · #ECD32D',
+      ink: 'oklch(0.98 0 0) · #FAFAFA',
+      selectionBg: 'oklch(0.87 0.19 99) · #ECD32D'
+    },
+    light: {
+      paper: 'oklch(0.986 0.025 97.1) · #FFFBE8',
+      accent: 'oklch(0.495 0.112 154.6) · #1A7444',
+      ink: 'oklch(0.324 0.016 96.8) · #36342B',
+      selectionBg: 'oklch(0.922 0.027 157.3) · #D7EBDE'
+    }
+  };
+
+  function getChoice() {
+    const attr = root.getAttribute('data-theme');
+    if (attr === 'light' || attr === 'auto') return attr;
+    return 'dark';
+  }
+
+  function syncThemeUI() {
+    const choice = getChoice();
+    const resolved = choice === 'auto' ? (systemLight.matches ? 'light' : 'dark') : choice;
+    toggleBtn.title = TITLES[choice];
+    toggleBtn.setAttribute('aria-label', TITLES[choice]);
+    Object.entries(swatchLabels[resolved]).forEach(([k, text]) => {
+      const el = document.querySelector(`[data-tok="${k}"]`);
+      if (el) el.textContent = text;
+    });
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const next = ORDER[(ORDER.indexOf(getChoice()) + 1) % ORDER.length];
+    if (next === 'dark') {
+      root.removeAttribute('data-theme');
+    } else {
+      root.setAttribute('data-theme', next);
+    }
+    localStorage.setItem('squarefold-theme', next);
+    syncThemeUI();
+  });
+
+  systemLight.addEventListener('change', syncThemeUI);
+
   window.addEventListener('hashchange', () => {
     const h = location.hash || '#mark';
     navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === h));
   });
+
+  syncThemeUI();
 </script>
 </body>
 </html>

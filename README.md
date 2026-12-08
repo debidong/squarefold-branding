@@ -1,6 +1,11 @@
 # squarefold-branding
 
-Shared visual identity, CSS shell, slanted-blade brand mark, chart palette, and editorial copy guidelines for **Square Fold** (`debidong.github.io`) and sibling sites (such as `Forecaster`), packaged in the open **Agent Skills** (`SKILL.md`) format.
+Shared visual identity, dark & light dual-theme CSS shell, slanted-blade brand mark, chart palette, and editorial copy guidelines for **Square Fold** (`debidong.github.io`) and sibling sites (such as `Forecaster`), packaged in the open **Agent Skills** (`SKILL.md`) format.
+
+## Dual Themes
+
+- **Dark (default)**: pure black canvas (`#000000`) + signal yellow (`#ECD32D`).
+- **Light (`data-theme="light"`) & Auto (`data-theme="auto"`)**: softened Sanzo Wada Pale Lemon paper (`#FFFBE8`) + matte sumi ink (`#36342B`) + Diamine Green (`#1A7444`), paired with a single compact `16×16px` eclipse sidebar toggle (`.theme-toggle` cycling `dark → light → auto`) and adaptive `favicon.svg`.
 
 ## Structure
 
@@ -8,19 +13,20 @@ Shared visual identity, CSS shell, slanted-blade brand mark, chart palette, and 
 squarefold-branding/
 ├── SKILL.md                      # Agent Skill entry point
 ├── assets/
-│   ├── brand.css                 # Shared tokens, reset, sidebar, slanted blade, section rules
-│   ├── favicon.svg               # 16° yellow slanted-blade favicon (32×32)
-│   └── manifest.json             # Machine-readable token & geometry catalog
+│   ├── brand.css                 # Dual-theme tokens, reset, sidebar, toggle, slanted blade, rules
+│   ├── favicon.svg               # 16° adaptive slanted-blade favicon (yellow dark / green light)
+│   └── manifest.json             # Machine-readable dark & light token catalog
 ├── references/
-│   ├── tokens-and-type.md        # Palette, Google Fonts link, typography scale
-│   ├── mark-and-favicon.md       # Two-line masthead, blade geometry, overhang kerning
-│   ├── layout-and-charts.md      # Page grid, horizontal section dividers, ECharts theme
+│   ├── tokens-and-type.md        # Dark & light palettes, Google Fonts link, typography scale
+│   ├── mark-and-favicon.md       # Two-line masthead, blade geometry, adaptive favicon
+│   ├── layout-and-charts.md      # Page grid, sidebar toggle, section dividers, dual-theme ECharts
 │   └── voice-and-copy.md         # Impersonal, plainspoken copy guidelines
 ├── scripts/
 │   └── sync-assets.sh            # Sync brand.css & favicon.svg into Hugo or static repos
 ├── preview/
-│   └── specimen.png              # Rendered 1:1 visual source board
-└── index.html                    # Living Brand Specimen page
+│   ├── specimen.png              # Rendered 1:1 visual specimen (dark)
+│   └── specimen-light.png        # Rendered 1:1 visual specimen (light)
+└── index.html                    # Living Brand Specimen page (interactive dark / light toggle)
 ```
 
 ## Install as an Agent Skill
